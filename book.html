@@ -250,12 +250,17 @@
 <header class="site-header">
   <div class="container header-main">
     <a href="/" class="brand">
+      <img class="brand-logo" src="/img/320/images/logo-mark.png" alt="Cox's Dream Moment"
+           width="220" height="102"
+           onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+      <span class="brand-mark" hidden>CDM</span>
       <span class="brand-text">
         <span class="name">Cox's Dream Moment</span>
         <span class="tag">Your Dream Moment</span>
       </span>
     </a>
     <div class="header-actions">
+      <button type="button" class="lang-toggle" aria-label="বাংলায় দেখুন">বাংলা</button>
       <a href="/" class="header-action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         <span>Back</span>
@@ -663,6 +668,30 @@
   }
 })();
 </script>
+<nav class="mobile-bottom-nav" aria-label="Quick navigation">
+  <a href="/" data-route="home">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>
+    <span data-i18n="bnav.home">Home</span>
+  </a>
+  <a href="/#decoration" data-route="packages">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span data-i18n="bnav.packages">Packages</span>
+  </a>
+  <a href="/drone" data-route="drone">
+    <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    <span data-i18n="bnav.drone">Drone</span>
+  </a>
+  <a href="my-bookings" data-route="bookings">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span data-i18n="bnav.bookings">Bookings</span>
+  </a>
+  <a href="how-to-pay" data-route="pay">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    <span data-i18n="bnav.pay">Pay</span>
+  </a>
+</nav>
+
+<script src="ux-upgrade.js" defer></script>
 <!-- Live chat. Opens in place; anyone can start one, and an account is
      made from whatever they give us. -->
 <script src="livechat.js" defer></script>

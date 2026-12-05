@@ -92,7 +92,7 @@ function imgTag(src, alt, { w = 640, set = [320, 640, 960], sizes = '(max-width:
 }
 const thumbSrc = (t) => (typeof t === 'string' ? t : (t && t.image) || '');
 
-function productCardHTML(pkg, isFeatured) {
+function productCardHTML(pkg, isFeatured, idx) {
   const url = packageUrl(pkg);
   const code = pkg.code
     ? `<div class="product-code">Package Code: <span>${pkg.code}</span></div>`
@@ -106,8 +106,18 @@ function productCardHTML(pkg, isFeatured) {
   const money = priceOf(pkg);
   const discount = money.off ? `<span class="product-discount">${money.off}</span>` : '';
   const oldPrice = money.was ? `<span class="old">${money.was}</span>` : '';
+  const escAttr = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const pct = Math.min(Math.max(Number(pkg.discount_percent) || 0, 0), 95);
   return (
-    `<div class="product-card${isFeatured ? ' is-featured' : ''}" data-cat="${pkg.categories.join(' ')}">` +
+    `<div class="product-card${isFeatured ? ' is-featured' : ''}"` +
+    ` data-cat="${escAttr((pkg.categories || []).join(' '))}"` +
+    ` data-slug="${escAttr(pkg.slug)}"` +
+    ` data-name="${escAttr(pkg.name)}"` +
+    ` data-code="${escAttr(pkg.code || '')}"` +
+    ` data-price="${money.amount || 0}"` +
+    ` data-off="${pct}"` +
+    ` data-featured="${pkg.featured ? '1' : '0'}"` +
+    ` data-index="${typeof idx === 'number' ? idx : 0}">` +
     `<a href="${url}"><div class="product-thumb">` +
     badge + discount +
     imgTag(pkg.main_image, pkg.name, { cls: pkg.main_image ? '' : 'is-placeholder', lazy: !isFeatured }) + `</div></a>` +
@@ -122,7 +132,7 @@ function productCardHTML(pkg, isFeatured) {
         + (money.saved ? `<div class="product-saved">You save ${money.saved}</div>` : '')
       // No price set: say so, rather than leaving a gap where one would be.
       : `<div class="is-on-request">${ON_REQUEST_LABEL}</div>`) +
-    `<div class="product-actions"><button class="wish-btn">${HEART_SVG}</button>` +
+    `<div class="product-actions"><button class="wish-btn" type="button" data-slug="${escAttr(pkg.slug)}" aria-label="Save package">${HEART_SVG}</button>` +
     `<a href="${url}" class="book-btn">Book Now</a></div></div></div>`
   );
 }
@@ -418,7 +428,7 @@ function applyShopGrid(packages) {
   applyStartHere(packages, setups);
 
   // Every decoration package, in the admin's order, two to a row.
-  realGrid.innerHTML = setups.map(p => productCardHTML(p)).join('');
+  realGrid.innerHTML = setups.map((p, i) => productCardHTML(p, false, i)).join('');
 
   window.initWishButtons();
   window.initShopFilters();
@@ -710,6 +720,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Lifted only once the live content is in place, so the first thing seen
     // is the real catalogue rather than the fallback baked into the HTML.
     if (window.__liftLoader) window.__liftLoader();
+    window.dispatchEvent(new CustomEvent('cdm:content-ready'));
     // A link such as /#decoration arrives before the packages exist; go to
     // the section once they are in place.
     if (location.hash === '#decoration') {
