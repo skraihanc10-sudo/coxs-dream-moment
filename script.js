@@ -312,7 +312,15 @@ window.initShopFilters = function () {
     fetch('content/packages.json', { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        const list = ((data && data.packages) || []).filter(p => p.kind !== 'media');
+        const list = ((data && data.packages) || [])
+          .filter(p => p.kind !== 'media')
+          .sort((a, b) => {
+            const pa = window.cdmPriceOf ? (window.cdmPriceOf(a).amount || 0) : 0;
+            const pb = window.cdmPriceOf ? (window.cdmPriceOf(b).amount || 0) : 0;
+            if (pa === 0 && pb > 0) return 1;
+            if (pb === 0 && pa > 0) return -1;
+            return pa - pb;
+          });
         for (const pkg of list) {
           const option = document.createElement('option');
           option.value = pkg.code ? `${pkg.name} (${pkg.code})` : pkg.name;

@@ -72,6 +72,18 @@ function priceOf(pkg) {
 // Exposed so the booking form can show the price beside each package name.
 window.cdmPriceOf = priceOf;
 
+// Default customer-facing order: lowest payable price first, highest last.
+// Packages without a numeric price yet stay at the end.
+function sortPriceAsc(list) {
+  return (list || []).slice().sort((a, b) => {
+    const pa = priceOf(a).amount || 0;
+    const pb = priceOf(b).amount || 0;
+    if (pa === 0 && pb > 0) return 1;
+    if (pb === 0 && pa > 0) return -1;
+    return pa - pb;
+  });
+}
+
 function imageOrPlaceholder(src) {
   return src || PLACEHOLDER;
 }
@@ -193,9 +205,9 @@ function applyStartHere(packages, setups) {
 
   const grid = section.querySelector('.product-grid');
 
-  // The top two decoration packages: the ones marked Featured first, then
-  // the order set in the admin.
-  const pair = setups.filter(p => p.featured).concat(setups.filter(p => !p.featured)).slice(0, 2);
+  // Show the 2 lowest-priced setups right at the top so visitors see the
+  // most affordable starting packages first.
+  const pair = sortPriceAsc(setups).slice(0, 2);
   if (!pair.length) {
     section.hidden = true;
     return;
@@ -394,13 +406,11 @@ function applyAbout(settings) {
 // and 4 quick category thumbnails directly from real uploaded admin packages.
 function applyHomeVisuals(packages) {
   if (!Array.isArray(packages) || !packages.length) return;
-  const setups = packages.filter(p => !isMedia(p) && p.main_image);
-  const media = packages.filter(p => isMedia(p) && p.main_image);
+  const setups = sortPriceAsc(packages.filter(p => !isMedia(p) && p.main_image));
 
   const showcase = document.getElementById('hero-arch-showcase');
   if (showcase) {
-    const featured = setups.filter(p => p.featured);
-    const pool = featured.length >= 3 ? featured : setups;
+    const pool = setups;
     // Prefer diverse real packages (e.g. proposal, birthday, luxury/romance)
     const picks = [];
     const pickMatch = (rx) => {
@@ -457,13 +467,13 @@ function applyHomeVisuals(packages) {
 function buildMobileMenu(packages) {
   const wrap = document.getElementById('mm-categories');
   if (!wrap) return;
-  const setups = packages.filter(p => !isMedia(p));
+  const setups = sortPriceAsc(packages.filter(p => !isMedia(p)));
   wrap.innerHTML = setups.map(p => `<a class="mm-sub" href="${packageUrl(p)}">${p.name}</a>`).join('');
   window.initMobileMenu();
 }
 
 function buildFooterPackageLinks(packages) {
-  const setups = packages.filter(p => !isMedia(p));
+  const setups = sortPriceAsc(packages.filter(p => !isMedia(p)));
   document.querySelectorAll('#footer-packages').forEach(wrap => {
     wrap.innerHTML = setups.slice(0, 12).map(p => `<a href="${packageUrl(p)}">${p.name}</a>`).join('');
   });
@@ -476,13 +486,11 @@ function applyShopGrid(packages) {
   const realGrid = document.querySelector('#shop-grid > .product-grid');
   if (!realGrid) return;
 
-  // Decoration setups only. Photography has its own row further down, and a
-  // drone package sitting among the beach setups reads as a sixth setup.
-  const setups = packages.filter(p => !isMedia(p));
+  // Decoration setups sorted lowest price first, highest price last.
+  const setups = sortPriceAsc(packages.filter(p => !isMedia(p)));
 
   applyStartHere(packages, setups);
 
-  // Every decoration package, in the admin's order, two to a row.
   realGrid.innerHTML = setups.map((p, i) => productCardHTML(p, false, i)).join('');
 
   window.initWishButtons();
@@ -679,7 +687,7 @@ function applyProductDetail(packages) {
 
   const relatedGrid = document.querySelector('.related-section .product-grid');
   if (relatedGrid) {
-    const others = packages.filter(p => p.slug !== slug && isMedia(p) === isMedia(pkg));
+    const others = sortPriceAsc(packages.filter(p => p.slug !== slug && !isMedia(p)));
     relatedGrid.innerHTML = others.map(relatedCardHTML).join('');
     window.initWishButtons();
   }

@@ -401,7 +401,7 @@
       if (!cards.length) return;
 
       const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      const sort = sortSel ? sortSel.value : 'featured';
+      const sort = sortSel ? sortSel.value : 'price-asc';
       const wish = getWishlist();
 
       if (clearBtn) clearBtn.hidden = !q;
@@ -438,7 +438,7 @@
         if (vis) shown++;
       });
 
-      const isFiltered = Boolean(q) || activeChip !== 'all' || sort !== 'featured';
+      const isFiltered = Boolean(q) || activeChip !== 'all' || sort !== 'price-asc';
       if (startHere && startHere.querySelectorAll('.product-card').length > 0) {
         startHere.hidden = isFiltered;
       }
@@ -474,7 +474,7 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           if (searchInput) searchInput.value = '';
-          if (sortSel) sortSel.value = 'featured';
+          if (sortSel) sortSel.value = 'price-asc';
           activeChip = 'all';
           chips.forEach((c) => c.classList.toggle('is-active', c.dataset.filter === 'all'));
           applyFinder();
