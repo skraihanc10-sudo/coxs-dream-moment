@@ -207,18 +207,10 @@ function applyStartHere(packages, setups) {
 
 /** Fills any .media-grid on the page, and hides its section when there is
  *  nothing to put in it — an empty dark band would look like a bug. */
-function applyMediaSection(packages) {
-  const grid = document.querySelector('.media-grid');
-  if (!grid) return;
-  const media = packages.filter(isMedia);
-  const section = grid.closest('.media-section');
-
-  if (!media.length) {
-    if (section) section.hidden = true;
-    return;
-  }
-  if (section) section.hidden = false;
-  grid.innerHTML = media.map(mediaCardHTML).join('');
+function applyMediaSection() {
+  document.querySelectorAll('.media-section').forEach(section => {
+    section.hidden = true;
+  });
 }
 
 // ---------------------------------------------------------------- settings (every page)
@@ -455,23 +447,25 @@ function applyHomeVisuals(packages) {
   fillThumb('occ-img-proposal', setups.find(p => /propos|rose|royal/i.test(`${p.name} ${p.slug}`)) || setups[0]);
   fillThumb('occ-img-birthday', setups.find(p => /birth|baby/i.test(`${p.name} ${p.slug}`)) || setups[1] || setups[0]);
   fillThumb('occ-img-romance', setups.find(p => /romanc|love|forever|velvet/i.test(`${p.name} ${p.slug}`)) || setups[2] || setups[0]);
-  fillThumb('occ-img-drone', media[0]);
+  fillThumb('occ-img-luxury', setups.find(p => /luxur|royal|eleganc|premium|golden/i.test(`${p.name} ${p.slug}`)) || setups[3] || setups[0]);
 }
 
 // ---------------------------------------------------------------- mobile menu / footer links
-// Both are fully rebuilt from the current package list (not just
-// text-patched) so adding or deleting a package via the CMS changes the
-// count of links here too, on every page, automatically.
+// Both are fully rebuilt from the current decoration package list (excluding
+// retired drone/media entries) so adding or deleting a package via the CMS
+// updates links everywhere automatically.
 function buildMobileMenu(packages) {
   const wrap = document.getElementById('mm-categories');
   if (!wrap) return;
-  wrap.innerHTML = packages.map(p => `<a class="mm-sub" href="${packageUrl(p)}">${p.name}</a>`).join('');
+  const setups = packages.filter(p => !isMedia(p));
+  wrap.innerHTML = setups.map(p => `<a class="mm-sub" href="${packageUrl(p)}">${p.name}</a>`).join('');
   window.initMobileMenu();
 }
 
 function buildFooterPackageLinks(packages) {
+  const setups = packages.filter(p => !isMedia(p));
   document.querySelectorAll('#footer-packages').forEach(wrap => {
-    wrap.innerHTML = packages.map(p => `<a href="${packageUrl(p)}">${p.name}</a>`).join('');
+    wrap.innerHTML = setups.slice(0, 12).map(p => `<a href="${packageUrl(p)}">${p.name}</a>`).join('');
   });
 }
 
@@ -504,9 +498,7 @@ function applyShopGrid(packages) {
 // An extra with no fee is quoted on request rather than free - it is marked as
 // such, left out of the total, and flagged in the booking message so the
 // customer knows the price is still to be agreed.
-const ADDON_DEFAULTS = [
-  { label: 'Drone Shot (Cinematic Special Drone Video)', fee: '2000' },
-];
+const ADDON_DEFAULTS = [];
 
 const ON_REQUEST_LABEL = 'For contact';
 
@@ -831,100 +823,15 @@ document.addEventListener('DOMContentLoaded', function () {
 //
 // Keeps the total, the tick boxes and the values script.js reads for the
 // booking message in step with each other.
-function setupAddons(pkg, packages) {
-  const wrap = document.querySelector('.bb-addons-list');
+function setupAddons(pkg) {
   const section = document.querySelector('.bb-addons');
   const totalValue = document.querySelector('.bb-total-value');
   const totalNote = document.querySelector('.bb-total-note');
-  if (!wrap) return;
-
-  // A media package never offers itself as its own extra.
-  const extras = (packages || []).filter(p => isMedia(p) && p.slug !== pkg.slug);
-
-  if (section) section.hidden = !extras.length;
-  if (!extras.length) return;
-
+  if (section) section.hidden = true;
+  if (totalNote) totalNote.hidden = true;
+  delete document.body.dataset.addons;
+  delete document.body.dataset.addonSlugs;
+  if (!totalValue) return;
   const base = priceOf(pkg);
-
-  wrap.innerHTML = extras.map((extra, i) => {
-    const money = priceOf(extra);
-    const photo = extra.main_image
-      ? imgTag(extra.main_image, '', { w: 160, set: [160, 320], sizes: '80px' })
-      : `<img class="is-placeholder" src="${PLACEHOLDER}" alt="">`;
-    const fee = money.has
-      ? `<span class="bb-addon-fee">+${money.now}</span>`
-      : `<span class="bb-addon-fee is-on-request">${ON_REQUEST_LABEL}</span>`;
-
-    // A radio rather than a tick box: one crew, one booking. Ticking the
-    // second used to add both and double the total.
-    return `<label class="bb-addon" for="bb-addon-${i}">`
-      + `<input type="radio" name="bb-addon" id="bb-addon-${i}" data-addon-index="${i}">`
-      + `<span class="bb-addon-tick"></span>`
-      + `<span class="bb-addon-photo">${photo}</span>`
-      + `<span class="bb-addon-text">`
-      +   `<span class="bb-addon-name">${extra.name}</span>`
-      +   (extra.trust_extra ? `<span class="bb-addon-sub">${extra.trust_extra}</span>` : '')
-      + `</span>${fee}</label>`;
-  }).join('');
-
-  const boxes = Array.from(wrap.querySelectorAll('input[data-addon-index]'));
-
-  // A radio group cannot be emptied by clicking, so the chosen one is
-  // clicked again to drop it. Without this, a customer who changes their
-  // mind about photography has no way to say so.
-  boxes.forEach((box) => {
-    box.addEventListener('click', () => {
-      if (box.dataset.wasChecked === 'yes') {
-        box.checked = false;
-        box.dataset.wasChecked = 'no';
-        box.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      boxes.forEach((other) => {
-        other.dataset.wasChecked = other === box && box.checked ? 'yes' : 'no';
-      });
-    });
-  });
-
-  const render = () => {
-    const chosen = boxes.map((b, i) => (b.checked ? extras[i] : null)).filter(Boolean);
-
-    // script.js reads these off <body> when it builds the booking message and
-    // the link into the booking form.
-    if (chosen.length) {
-      document.body.dataset.addons = chosen
-        .map(e => {
-          const m = priceOf(e);
-          return m.has ? `${e.name} \u2014 +${m.now}` : `${e.name} (${ON_REQUEST_LABEL})`;
-        })
-        .join(', ');
-      document.body.dataset.addonSlugs = chosen.map(e => e.slug).join(',');
-    } else {
-      delete document.body.dataset.addons;
-      delete document.body.dataset.addonSlugs;
-    }
-
-    const extraTotal = chosen.reduce((sum, e) => sum + priceOf(e).amount, 0);
-    const onRequest = chosen.some(e => !priceOf(e).has);
-
-    if (totalNote) {
-      totalNote.hidden = !onRequest;
-      if (onRequest) {
-        totalNote.textContent = '* '
-          + chosen.filter(e => !priceOf(e).has).map(e => e.name).join(', ')
-          + ' \u2014 price agreed with you before the booking is confirmed.';
-      }
-    }
-
-    if (!totalValue) return;
-    if (!base.has) {
-      // No price on this package yet: show the extras alone rather than
-      // inventing a total.
-      totalValue.textContent = extraTotal ? '+' + tk(extraTotal) : '';
-      return;
-    }
-    totalValue.textContent = tk(base.amount + extraTotal);
-  };
-
-  boxes.forEach(b => b.addEventListener('change', render));
-  render();
+  totalValue.textContent = base.has ? base.now : '';
 }

@@ -312,7 +312,7 @@ window.initShopFilters = function () {
     fetch('content/packages.json', { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        const list = (data && data.packages) || [];
+        const list = ((data && data.packages) || []).filter(p => p.kind !== 'media');
         for (const pkg of list) {
           const option = document.createElement('option');
           option.value = pkg.code ? `${pkg.name} (${pkg.code})` : pkg.name;

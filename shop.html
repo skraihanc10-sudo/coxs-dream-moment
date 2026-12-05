@@ -116,7 +116,6 @@
   <div class="nav-bar">
     <div class="container">
       <a href="/#decoration" class="nav-link active" data-cat="all" data-i18n="nav.decoration">Decoration Packages</a>
-      <a href="/drone" class="nav-link" data-cat="drone" data-i18n="nav.drone">Drone &amp; Video</a>
       <a href="gallery" class="nav-link" data-i18n="nav.gallery">Gallery</a>
       <a href="contact" class="nav-link" data-i18n="nav.contact">Contact</a>
       <a href="my-bookings" class="nav-link" data-i18n="nav.bookings">My Bookings</a>
@@ -130,7 +129,6 @@
   <img class="mobile-menu-logo" src="/img/320/images/logo.png" alt="Cox's Dream Moment"
        width="200" height="52" onerror="this.hidden=true;">
   <a href="/#decoration">Decoration Packages</a>
-  <a href="/drone">Drone &amp; video</a>
   <div id="mm-categories"></div>
   <a href="gallery">Gallery</a>
   <a href="contact">Contact</a>
@@ -157,12 +155,12 @@
         <button type="button" class="hero-occ-pill" data-jump-filter="birthday" data-i18n="hero.pill.birthday">🎂 Birthday</button>
         <button type="button" class="hero-occ-pill" data-jump-filter="romance" data-i18n="hero.pill.romance">🌹 Romance</button>
         <button type="button" class="hero-occ-pill" data-jump-filter="luxury" data-i18n="hero.pill.luxury">👑 Luxury</button>
-        <a href="/drone" class="hero-occ-pill" data-i18n="hero.pill.drone">🚁 Drone &amp; Video</a>
+        <button type="button" class="hero-occ-pill" data-jump-filter="sunset" data-i18n="hero.pill.sunset">🌅 Sunset</button>
       </div>
 
       <div class="hero-actions">
         <a href="#decoration" class="btn-cta" id="hero-cta">See the packages</a>
-        <a href="/drone" class="btn-hero-ghost" id="hero-media" data-i18n="hero.cta2">Drone &amp; Video</a>
+        <a href="gallery" class="btn-hero-ghost" id="hero-media" data-i18n="hero.cta2">See Our Gallery</a>
       </div>
       <ul class="hero-points" aria-label="What is included">
         <li data-i18n="hero.pt1">Fresh flowers &amp; fairy lights</li>
@@ -211,13 +209,13 @@
           <span data-i18n="occ.s3">Romantic walkways &amp; golden lights</span>
         </span>
       </button>
-      <a href="/drone" class="occ-card">
-        <span class="occ-thumb" id="occ-img-drone" aria-hidden="true">🚁</span>
+      <button type="button" class="occ-card" data-jump-filter="luxury">
+        <span class="occ-thumb" id="occ-img-luxury" aria-hidden="true">👑</span>
         <span class="occ-copy">
-          <strong data-i18n="occ.t4">Drone &amp; Cinema</strong>
-          <span data-i18n="occ.s4">4K aerial film &amp; photography team</span>
+          <strong data-i18n="occ.t4">Luxury &amp; Sunset</strong>
+          <span data-i18n="occ.s4">Grand floral setups facing the sea</span>
         </span>
-      </a>
+      </button>
     </div>
   </div>
 </section>
@@ -279,23 +277,7 @@
   </div>
 </section>
 
-<!-- ===================== TRUST STRIP ===================== -->
-<!-- Photo and video services. Filled by content.js from the packages
-     marked kind:"media", and hidden entirely if there are none. -->
-<section class="media-section" id="media">
-  <div class="container">
-    <div class="media-head">
-      <span class="eyebrow">New service</span>
-      <h2>Drone, photo and video</h2>
-      <p>
-        The setup lasts an evening; the film lasts. Our own drone operator and camera
-        team can cover your booking, so you leave with more than phone photographs.
-      </p>
-    </div>
-    <div class="media-grid"></div>
-  </div>
-</section>
-
+<!-- ===================== 3-STEP BOOKING JOURNEY ===================== -->
 <section class="journey-section reveal-up" id="how-it-works">
   <div class="container">
     <div class="journey-head">
@@ -305,8 +287,8 @@
     <div class="journey-grid">
       <article class="journey-card">
         <div class="journey-num">01</div>
-        <h3 data-i18n="how.s1.t">Pick Package &amp; Date</h3>
-        <p data-i18n="how.s1.d">Choose your favorite decoration, pick sunset or night slot, and add drone or photography if you want.</p>
+        <h3 data-i18n="how.s1.t">Pick Your Decoration Package</h3>
+        <p data-i18n="how.s1.d">Choose your favorite beach decoration design, pick sunset or evening time, and confirm your spot in minutes.</p>
       </article>
       <article class="journey-card">
         <div class="journey-num">02</div>
@@ -348,10 +330,10 @@
       </div>
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false">
-          <span data-i18n="faq.q3">Are drone video, cake, or flower bouquets included?</span>
+          <span data-i18n="faq.q3">What is included with a decoration package?</span>
           <span class="faq-icon" aria-hidden="true">+</span>
         </button>
-        <div class="faq-a" data-i18n="faq.a3">You can add our in-house Drone Video or Full Photo + Video crew in one tap on any package page. Please note: decoration packages are for beach setup only — cake and flower bouquets are not included.</div>
+        <div class="faq-a" data-i18n="faq.a3">Each package includes the complete chosen beach decoration setup and free music system. Please note: cake and flower bouquets are not included.</div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false">
@@ -466,9 +448,9 @@
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     <span data-i18n="bnav.packages">Packages</span>
   </a>
-  <a href="/drone" data-route="drone">
-    <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-    <span data-i18n="bnav.drone">Drone</span>
+  <a href="gallery" data-route="gallery">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <span data-i18n="bnav.gallery">Gallery</span>
   </a>
   <a href="my-bookings" data-route="bookings">
     <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
