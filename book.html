@@ -430,7 +430,7 @@
             '</select></div>' +
         '</div>' +
         '<div class="bk-field"><label for="bk-note">Anything we should know <span class="opt">optional</span></label>' +
-          '<textarea id="bk-note" rows="3" placeholder="A name on the cake, a song, anything at all"></textarea></div>' +
+          '<textarea id="bk-note" rows="3" placeholder="Color preference, neon text, a song, or any note"></textarea></div>' +
       '</section>' +
 
       (methods.length || pay.qr_image ? '' +
@@ -548,29 +548,43 @@
       });
     }
 
-    // The WhatsApp button carries the same order, so someone who would
-    // rather talk does not start from nothing.
+    // The WhatsApp button carries the exact chosen design photo, code & link,
+    // so the selected decoration lands straight in WhatsApp with zero guesswork.
     const wa = document.getElementById('bk-wa');
     const waNumber = () => (pay.whatsapp_number || '8801347059522');
-    const rebuildWa = () => {
-      const lines = ["Hello! I would like to book with Cox's Dream Moment.", ''];
+    const absUrl = (p) => {
+      if (!p) return '';
+      if (/^https?:\/\//i.test(p)) return p;
+      return window.location.origin + '/' + String(p).replace(/^\/+/, '');
+    };
+    const buildWaHref = (bookingId) => {
+      const lines = ["Hello! I would like to book this design with Cox's Dream Moment.", ''];
+      if (bookingId) lines.push('Booking ID: ' + bookingId, '');
       chosen.forEach((p) => {
         const m = priceOf(p);
-        lines.push(p.name + (m.has ? ' — ' + m.now : ''));
+        lines.push('🎁 ' + p.name + (p.code ? ' (' + p.code + ')' : '') + (m.has ? ' — ' + m.now : ''));
+        if (p.main_image) lines.push('🖼️ Design Photo: ' + absUrl(p.main_image));
+        if (p.slug) lines.push('🔗 Design Link: ' + window.location.origin + '/product.html?slug=' + encodeURIComponent(p.slug));
       });
-      if (total) lines.push('', 'Total: ' + tk(total), ADVANCE_PERCENT + '% advance: ' + tk(advance));
+      if (total) lines.push('', '💰 Total: ' + tk(total), '💳 ' + ADVANCE_PERCENT + '% Advance: ' + tk(advance));
+      const paidVal = value('bk-paid').trim();
+      if (paidVal) lines.push('✅ Advance Sent: ৳' + paidVal);
       const name = value('bk-name').trim();
       const phone = value('bk-phone').trim();
-      if (name) lines.push('', 'Name: ' + name);
-      if (phone) lines.push('Mobile: ' + tidyPhone(phone));
-      if (value('bk-date')) lines.push('Date: ' + value('bk-date'));
-      if (value('bk-time')) lines.push('Time: ' + value('bk-time'));
-      wa.href = 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(lines.join('\n'));
+      if (name) lines.push('', '👤 Name: ' + name);
+      if (phone) lines.push('📱 Mobile: ' + tidyPhone(phone));
+      if (value('bk-date')) lines.push('📅 Date: ' + value('bk-date'));
+      if (value('bk-time')) lines.push('⏰ Time: ' + value('bk-time'));
+      if (value('bk-people')) lines.push('👥 Guests: ' + value('bk-people'));
+      if (value('bk-occasion')) lines.push('💐 Occasion: ' + value('bk-occasion'));
+      return 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(lines.join('\n'));
     };
+    const rebuildWa = () => { wa.href = buildWaHref(''); };
     rebuildWa();
-    ['bk-name', 'bk-phone', 'bk-date', 'bk-time'].forEach((id) => {
+    ['bk-name', 'bk-phone', 'bk-date', 'bk-time', 'bk-people', 'bk-occasion', 'bk-paid'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', rebuildWa);
+      if (el && el.tagName === 'SELECT') el.addEventListener('change', rebuildWa);
     });
 
     document.getElementById('bk-form').addEventListener('submit', async (e) => {
@@ -639,7 +653,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Something went wrong.');
-        done(data.id, email);
+        done(data.id, email, buildWaHref(data.id), main || chosen[0]);
       } catch (err) {
         button.disabled = false;
         button.textContent = 'Payment done — confirm my booking';
@@ -649,7 +663,13 @@
     });
   }
 
-  function done(id, email) {
+  function done(id, email, waHref, firstPkg) {
+    const thumb = firstPkg && firstPkg.main_image
+      ? '<div style="margin:0 auto 14px;max-width:220px;border-radius:14px;overflow:hidden;border:1px solid var(--line,#EFE2E7)">' +
+          '<img src="/img/320/' + esc(firstPkg.main_image.replace(/^\/+/, '')) + '" alt="' + esc(firstPkg.name || '') + '" style="width:100%;height:140px;object-fit:cover;display:block" onerror="this.onerror=null;this.src=\'' + esc(firstPkg.main_image) + '\'">' +
+          '<div style="padding:8px 10px;background:#FAF2F4;font-size:12.5px;font-weight:700;color:#1A0D20">' + esc(firstPkg.name || '') + (firstPkg.code ? ' · ' + esc(firstPkg.code) : '') + '</div>' +
+        '</div>'
+      : '';
     root.innerHTML =
       '<section class="bk-card bk-done">' +
         '<div class="tick"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>' +
@@ -657,12 +677,15 @@
         '<p>Thank you. We are checking the date now and will come back to you shortly — ' +
           'usually within half an hour.</p>' +
         '<div class="bk-id">' + esc(id) + '</div>' +
+        thumb +
         '<p>' + (email
           ? 'A confirmation is on its way to <strong>' + esc(email) + '</strong>. '
           : '') +
-          'An account has been made for you, so you can check this booking, see what you have ' +
-          'paid and message us any time — no password needed.</p>' +
-        '<p style="margin-top:22px"><a class="btn-cta" href="/my-bookings">See my booking</a></p>' +
+          'Tap below to also send this exact design &amp; booking ID straight to our WhatsApp for fastest confirmation.</p>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:20px auto 0">' +
+          (waHref ? '<a class="bk-wa" style="margin-top:0;background:#25D366;color:#fff;border-color:#25D366" href="' + esc(waHref) + '" target="_blank" rel="noopener">Send Design &amp; Booking ID on WhatsApp</a>' : '') +
+          '<a class="btn-cta" href="/my-bookings">See my booking</a>' +
+        '</div>' +
       '</section>';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

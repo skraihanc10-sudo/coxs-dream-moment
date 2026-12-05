@@ -24,6 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function buildMessage() {
     const productName = document.querySelector('.pd-info h1') ? document.querySelector('.pd-info h1').textContent.trim() : 'Package';
     const packageCode = document.body.dataset.packageCode || '';
+    const packageImage = document.body.dataset.packageImage || '';
+    const packageUrl = document.body.dataset.packageUrl || window.location.href;
     const location = document.querySelector('#bb-location') ? document.querySelector('#bb-location').value : "Cox's Bazar";
     const date = document.querySelector('#bb-date') ? document.querySelector('#bb-date').value : '';
     const guests = document.querySelector('#bb-guests') ? document.querySelector('#bb-guests').value : '2';
@@ -40,10 +42,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const addons = document.body.dataset.addons || '';
 
-    const codeLine = packageCode ? `%0A🔖 Package code: ${encodeURIComponent(packageCode)}` : '';
+    const codeLine = packageCode ? `%0A🔖 Package Code: ${encodeURIComponent(packageCode)}` : '';
+    const photoLine = packageImage ? `%0A🖼️ Design Photo: ${encodeURIComponent(packageImage)}` : '';
+    const linkLine = packageUrl ? `%0A🔗 Design Link: ${encodeURIComponent(packageUrl)}` : '';
     const addonLine = addons ? `%0A➕ Add-ons: ${encodeURIComponent(addons)}` : '';
 
-    return `Hello! I would like to book.%0A%0A🎁 Package: ${encodeURIComponent(productName)}${codeLine}%0A📍 Location: ${encodeURIComponent(location)}%0A📅 Date: ${encodeURIComponent(date)}%0A👥 Guests: ${encodeURIComponent(guests)}%0A⏰ Time: ${encodeURIComponent(slot)}%0A💐 Occasion: ${encodeURIComponent(occasion)}${addonLine}%0A💰 Total: ${encodeURIComponent(total)}`;
+    return `Hello! I would like to book this design with Cox's Dream Moment.%0A%0A🎁 Package: ${encodeURIComponent(productName)}${codeLine}${photoLine}${linkLine}%0A📍 Location: ${encodeURIComponent(location)}%0A📅 Date: ${encodeURIComponent(date)}%0A👥 Guests: ${encodeURIComponent(guests)}%0A⏰ Time: ${encodeURIComponent(slot)}%0A💐 Occasion: ${encodeURIComponent(occasion)}${addonLine}%0A💰 Total: ${encodeURIComponent(total)}`;
   }
 
   // Two ways to book, and they are genuinely different. Both buttons used to
@@ -322,15 +326,51 @@ window.initShopFilters = function () {
             : option.value;
           option.dataset.slug = pkg.slug || '';
           option.dataset.name = pkg.name || '';
+          option.dataset.code = pkg.code || '';
+          option.dataset.image = pkg.main_image || '';
+          option.dataset.price = money.has ? money.now : '';
           select.appendChild(option);
         }
+
+        // Live visual preview of the selected design right below the dropdown
+        let preview = document.getElementById('ef-design-preview');
+        if (!preview) {
+          preview = document.createElement('div');
+          preview.id = 'ef-design-preview';
+          preview.className = 'ef-design-preview';
+          preview.hidden = true;
+          select.insertAdjacentElement('afterend', preview);
+        }
+        const renderPreview = () => {
+          const opt = select.selectedOptions && select.selectedOptions[0];
+          if (!opt || !opt.dataset.slug) {
+            preview.hidden = true;
+            preview.innerHTML = '';
+            return;
+          }
+          const imgPath = opt.dataset.image || '';
+          const thumb = imgPath
+            ? `<img src="/img/320/${imgPath.replace(/^\/+/, '')}" alt="" onerror="this.onerror=null;this.src='${imgPath}';">`
+            : '<span class="ef-dp-icon">✨</span>';
+          preview.innerHTML =
+            `<div class="ef-dp-thumb">${thumb}</div>` +
+            `<div class="ef-dp-info">` +
+              `<strong>${opt.dataset.name || opt.value}</strong>` +
+              `<span>${[opt.dataset.code, opt.dataset.price].filter(Boolean).join(' · ')}</span>` +
+              `<small>This exact design photo &amp; link will be sent to our WhatsApp.</small>` +
+            `</div>`;
+          preview.hidden = false;
+        };
+        select.addEventListener('change', renderPreview);
 
         // Arriving from a package page with ?package=<slug> preselects it, so
         // the context is not lost on the way here.
         const wanted = new URLSearchParams(location.search).get('package');
-        if (!wanted) return;
-        const match = list.find(p => p.slug === wanted);
-        if (match) select.value = match.code ? `${match.name} (${match.code})` : match.name;
+        if (wanted) {
+          const match = list.find(p => p.slug === wanted);
+          if (match) select.value = match.code ? `${match.name} (${match.code})` : match.name;
+        }
+        renderPreview();
       })
       .catch(() => {
         // The list is a convenience. Without it the form still works, and the
@@ -461,10 +501,13 @@ window.initShopFilters = function () {
       `Mobile: ${tidyPhone(phone.value)}`,
     ];
 
+    const chosen = document.getElementById('ef-package');
+    const option = chosen && chosen.selectedOptions && chosen.selectedOptions[0];
+
     // Everything optional is only mentioned if it was filled in, so the
     // message never arrives full of blank labels.
     const optional = [
-      ['Packages', value('ef-package')],
+      ['Package', value('ef-package')],
       ['Date', prettyDate(value('ef-date'))],
       ['Time', value('ef-time')],
       ['People', value('ef-people')],
@@ -473,6 +516,16 @@ window.initShopFilters = function () {
 
     for (const [label, text] of optional) {
       if (text) lines.push(`${label}: ${text}`);
+    }
+
+    if (option && option.dataset.image) {
+      const imgAbs = /^https?:\/\//i.test(option.dataset.image)
+        ? option.dataset.image
+        : `${window.location.origin}/${option.dataset.image.replace(/^\/+/, '')}`;
+      lines.push(`Design Photo: ${imgAbs}`);
+    }
+    if (option && option.dataset.slug) {
+      lines.push(`Design Link: ${window.location.origin}/product.html?slug=${encodeURIComponent(option.dataset.slug)}`);
     }
 
     const note = value('ef-note');
@@ -494,15 +547,6 @@ window.initShopFilters = function () {
     const number = document.body.dataset.waNumber || '8801347059522';
     const url = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
 
-    // The enquiry is saved to the site first so it reaches the owner's
-    // Control Room even if the customer never presses Send in WhatsApp —
-    // which, on a phone with WhatsApp missing or a tab closed too early, is
-    // exactly how enquiries used to disappear.
-    //
-    // It is fire-and-forget on purpose: a failure here must not stop the
-    // WhatsApp hand-off, which is still the fastest way to reach the owner.
-    const chosen = document.getElementById('ef-package');
-    const option = chosen && chosen.selectedOptions && chosen.selectedOptions[0];
     fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

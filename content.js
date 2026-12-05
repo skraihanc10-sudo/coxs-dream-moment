@@ -397,6 +397,67 @@ function applyAbout(settings) {
   }
 }
 
+// ---------------------------------------------------------------- live home showcase visuals
+// Never displays old stock/sample images. Populates the hero arch showcase
+// and 4 quick category thumbnails directly from real uploaded admin packages.
+function applyHomeVisuals(packages) {
+  if (!Array.isArray(packages) || !packages.length) return;
+  const setups = packages.filter(p => !isMedia(p) && p.main_image);
+  const media = packages.filter(p => isMedia(p) && p.main_image);
+
+  const showcase = document.getElementById('hero-arch-showcase');
+  if (showcase) {
+    const featured = setups.filter(p => p.featured);
+    const pool = featured.length >= 3 ? featured : setups;
+    // Prefer diverse real packages (e.g. proposal, birthday, luxury/romance)
+    const picks = [];
+    const pickMatch = (rx) => {
+      const hit = pool.find(p => !picks.includes(p) && rx.test(`${p.name} ${p.slug}`));
+      if (hit) picks.push(hit);
+    };
+    pickMatch(/propos|rose|royal/i);
+    pickMatch(/birth|baby/i);
+    pickMatch(/romanc|love|sunset|luxur/i);
+    for (const p of pool) {
+      if (picks.length >= 3) break;
+      if (!picks.includes(p)) picks.push(p);
+    }
+
+    const slots = [
+      showcase.querySelector('[data-hero-slot="0"]'),
+      showcase.querySelector('[data-hero-slot="1"]'),
+      showcase.querySelector('[data-hero-slot="2"]'),
+    ];
+    if (picks.length) {
+      showcase.classList.remove('is-empty-showcase');
+      slots.forEach((slot, i) => {
+        if (!slot) return;
+        const pkg = picks[i] || picks[0];
+        if (!pkg) return;
+        const money = priceOf(pkg);
+        slot.setAttribute('href', packageUrl(pkg));
+        slot.setAttribute('aria-label', pkg.name);
+        slot.innerHTML =
+          imgTag(pkg.main_image, pkg.name, { w: 640, set: [320, 640, 960], sizes: '(max-width: 959px) 33vw, 360px', lazy: i > 0 }) +
+          `<span class="hero-photo-cap"><strong>${pkg.name}</strong>${money.has ? `<em>${money.now}</em>` : ''}</span>`;
+      });
+    } else {
+      showcase.classList.add('is-empty-showcase');
+    }
+  }
+
+  // Category strip thumbnails from real live packages
+  const fillThumb = (id, pkg) => {
+    const wrap = document.getElementById(id);
+    if (!wrap || !pkg || !pkg.main_image) return;
+    wrap.innerHTML = imgTag(pkg.main_image, pkg.name, { w: 320, set: [160, 320], sizes: '64px' });
+  };
+  fillThumb('occ-img-proposal', setups.find(p => /propos|rose|royal/i.test(`${p.name} ${p.slug}`)) || setups[0]);
+  fillThumb('occ-img-birthday', setups.find(p => /birth|baby/i.test(`${p.name} ${p.slug}`)) || setups[1] || setups[0]);
+  fillThumb('occ-img-romance', setups.find(p => /romanc|love|forever|velvet/i.test(`${p.name} ${p.slug}`)) || setups[2] || setups[0]);
+  fillThumb('occ-img-drone', media[0]);
+}
+
 // ---------------------------------------------------------------- mobile menu / footer links
 // Both are fully rebuilt from the current package list (not just
 // text-patched) so adding or deleting a package via the CMS changes the
@@ -530,8 +591,38 @@ function applyProductDetail(packages) {
     if (codeEl) codeEl.hidden = true;
   }
 
+  // Expose direct absolute URLs of the selected design photo & page so
+  // WhatsApp booking messages always carry the exact chosen design.
+  const absUrl = (p) => {
+    if (!p) return '';
+    if (/^https?:\/\//i.test(p)) return p;
+    return `${window.location.origin}/${String(p).replace(/^\/+/, '')}`;
+  };
+  if (pkg.main_image) document.body.dataset.packageImage = absUrl(pkg.main_image);
+  else delete document.body.dataset.packageImage;
+  if (pkg.slug) document.body.dataset.packageUrl = `${window.location.origin}/${packageUrl(pkg)}`;
+  else delete document.body.dataset.packageUrl;
+
   const inclusionsList = document.querySelector('.pd-inclusions');
-  if (inclusionsList) inclusionsList.innerHTML = pkg.inclusions.map(li => `<li>${li}</li>`).join('');
+  if (inclusionsList) {
+    // Decoration packages never include cakes or flower bouquets.
+    const cleanInc = (pkg.inclusions || []).filter(li => !/\b(cake|bouquet|buket)\b/i.test(String(li || '')));
+    inclusionsList.innerHTML = cleanInc.map(li => `<li>${li}</li>`).join('');
+    let noteEl = document.getElementById('pd-no-cake-note');
+    if (!isMedia(pkg)) {
+      if (!noteEl) {
+        noteEl = document.createElement('p');
+        noteEl.id = 'pd-no-cake-note';
+        noteEl.className = 'pd-no-cake-note';
+        noteEl.setAttribute('data-i18n', 'pd.nocake');
+        noteEl.textContent = 'Note: Decoration setup only — cake & flower bouquets are not included.';
+        inclusionsList.insertAdjacentElement('afterend', noteEl);
+      }
+      noteEl.hidden = false;
+    } else if (noteEl) {
+      noteEl.hidden = true;
+    }
+  }
 
   const mainBox = document.querySelector('.pd-main-img');
   if (mainBox) {
@@ -705,6 +796,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (packages) {
       buildMobileMenu(packages);
       buildFooterPackageLinks(packages);
+      applyHomeVisuals(packages);
       applyShopGrid(packages);
       applyMediaSection(packages);
       applyProductDetail(packages);
