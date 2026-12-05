@@ -445,7 +445,6 @@ function applyShopGrid(packages) {
 // customer knows the price is still to be agreed.
 const ADDON_DEFAULTS = [
   { label: 'Drone Shot (Cinematic Special Drone Video)', fee: '2000' },
-  { label: 'Special Dinner', fee: '' },
 ];
 
 const ON_REQUEST_LABEL = 'For contact';

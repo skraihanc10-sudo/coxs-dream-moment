@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Cox's Dream Moment — v2.0 Luxury User-Friendly UX Engine
-   Zero-dependency companion script that upgrades search, filtering, sorting,
-   persistent wishlist, bilingual বাংলা/EN switcher, full-screen lightbox,
-   quick time/date selectors, sticky mobile booking bar, FAQ accordion,
-   and smooth micro-motion without altering existing CMS or booking APIs.
+   Cox's Dream Moment — v3.0 Velvet Rose & Champagne Pearl UX Engine
+   Zero-dependency companion script: instant search, occasion filtering
+   (Proposal, Birthday, Romance, Luxury, Sunset, Offers, Saved — zero dinner),
+   price/offer sorting, persistent wishlist, bilingual বাংলা/EN switcher,
+   full-screen photo lightbox, quick time/date selectors, sticky mobile bar,
+   FAQ accordion & smooth micro-motion.
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +15,7 @@
   // ------------------------------------------------------------------ I18N
   const DICT = {
     en: {
-      'nav.decoration': 'Decoration Packages',
+      'nav.decoration': 'Packages',
       'nav.drone': 'Drone & Video',
       'nav.gallery': 'Gallery',
       'nav.contact': 'Contact',
@@ -22,21 +23,30 @@
       'nav.pay': 'How to Pay',
       'header.contact': 'Contact',
       'header.bookings': 'My Bookings',
-      'hero.badge': 'Live Online Booking · Cox’s Bazar',
+      'hero.badge': 'Cox’s Bazar’s Premier Beach Setup Studio',
       'hero.pill.proposal': '💍 Proposal',
       'hero.pill.birthday': '🎂 Birthday',
-      'hero.pill.dinner': '🕯️ Dinner',
+      'hero.pill.romance': '🌹 Romance',
+      'hero.pill.luxury': '👑 Luxury',
       'hero.pill.drone': '🚁 Drone & Video',
       'hero.cta2': 'Drone & Video',
-      'hero.pt1': 'Setup, photo & drone',
+      'hero.pt1': 'Fresh flowers & fairy lights',
       'hero.pt2': 'Hotel pickup & drop',
       'hero.pt3': 'Free rain reschedule',
       'hero.float.title': '200+ Beach Setups',
       'hero.float.sub': 'Ready 2 hrs early · Free rain move',
+      'occ.t1': 'Proposal Setups',
+      'occ.s1': 'Floral arches, neon signs & petals',
+      'occ.t2': 'Beach Birthdays',
+      'occ.s2': 'Sunset arches, balloons & cake setup',
+      'occ.t3': 'Anniversary & Love',
+      'occ.s3': 'Romantic walkways & golden lights',
+      'occ.t4': 'Drone & Cinema',
+      'occ.s4': '4K aerial film & photography team',
       'sec.top': 'Most Loved Setups',
-      'sec.top.sub': 'Hand-picked favorites for golden sunset moments',
+      'sec.top.sub': 'Hand-picked favorites for unforgettable sunset moments',
       'sec.all': 'All Decoration Packages',
-      'sec.all.sub': 'Search, filter by occasion, or sort by price in one tap',
+      'sec.all.sub': 'Search by name or code, filter by occasion, or sort by price in one tap',
       'finder.search.ph': 'Search package or code (e.g. Proposal, Birthday, CDM 146)...',
       'finder.sort.featured': 'Sort: Featured First',
       'finder.sort.low': 'Price: Low to High',
@@ -45,40 +55,41 @@
       'chip.all': '✨ All',
       'chip.proposal': '💍 Proposal',
       'chip.birthday': '🎂 Birthday',
-      'chip.dinner': '🕯️ Dinner',
+      'chip.romance': '🌹 Romance',
       'chip.luxury': '👑 Luxury',
+      'chip.sunset': '🌅 Sunset',
       'chip.offers': '🏷️ Offers %',
       'chip.saved': '♥ Saved',
       'finder.empty.title': 'No matching packages found',
-      'finder.empty.sub': 'Try clearing your search or switching to All packages.',
+      'finder.empty.sub': 'Try clearing your search or switching back to All packages.',
       'finder.reset': 'Show All Packages',
       'how.eyebrow': 'Simple 3-Step Booking',
-      'how.title': 'From Idea to Sunset Setup in Minutes',
-      'how.s1.t': 'Pick Package & Date',
-      'how.s1.d': 'Choose your favorite decoration, pick sunset or night slot, and add drone or photography if you want.',
-      'how.s2.t': 'Hold Date with 20% Advance',
-      'how.s2.d': 'Pay securely to our official bKash, Nagad or QR account and get instant booking tracking — no password needed.',
+      'how.title': 'From Idea to Beach Setup in Minutes',
+      'how.s1.t': 'Pick Your Decoration Package',
+      'how.s1.d': 'Choose your favorite beach setup, pick sunset or evening time, and add drone or photography if you wish.',
+      'how.s2.t': 'Hold Your Date with 20% Advance',
+      'how.s2.d': 'Pay safely to our official bKash, Nagad or QR account and track your booking anytime — no password needed.',
       'how.s3.t': 'Arrive & Celebrate',
-      'how.s3.d': 'Our team sets up 2 hours early before you reach the beach. Inspect everything and pay the rest on the day.',
+      'how.s3.d': 'Our team sets up 2 hours early before you reach Cox’s Bazar beach. Inspect everything and pay the rest on the day.',
       'how.cta': 'See Payment Guide & Official Accounts →',
       'faq.eyebrow': 'Common Questions',
       'faq.title': 'Everything You Should Know Before Booking',
       'faq.q1': 'What happens if it rains on our event day?',
-      'faq.a1': 'Zero stress — if it rains, we move your date or time completely free of charge and your advance carries over 100%.',
+      'faq.a1': 'Zero stress — if it rains, we move your date or time completely free of charge and your advance stays 100% protected.',
       'faq.q2': 'How much advance is needed to confirm a date?',
-      'faq.a2': 'A 20%–30% advance locks your date and flowers. The remaining balance is paid on the beach after you see your setup ready.',
+      'faq.a2': 'A 20%–30% advance confirms your date and fresh flowers. The remaining balance is paid on the beach once your setup is ready.',
       'faq.q3': 'Can we add drone video, photography or custom cake?',
-      'faq.a3': 'Yes! On any package page you can add our in-house Drone Video or Full Photo + Video crew in one tap, or mention cake/song notes during booking.',
+      'faq.a3': 'Yes! On any package page you can add our in-house Drone Video or Full Photo + Video crew in one tap, or add custom cake/song notes.',
       'faq.q4': 'How early do you set up & where on Cox’s Bazar beach?',
       'faq.a4': 'Our crew arrives at least 2 hours early at quiet, scenic spots along Cox’s Bazar Sea Beach and Marine Drive so everything is spotless before you arrive.',
       'faq.q5': 'How do I check my booking status and payment memo?',
-      'faq.a5': 'Open "My Bookings" anytime with just your phone number or email — see your countdown timer, payment breakdown, receipt and direct live chat.',
+      'faq.a5': 'Open "My Bookings" anytime with just your phone number or email — view your countdown timer, payment breakdown, receipt and live chat.',
       'pd.share': 'Share',
       'pd.zoom': 'Tap photo to zoom',
       'pd.quicktime': 'Quick slots:',
       'pd.slot.sunset': '🌅 5:00 PM Sunset',
       'pd.slot.golden': '✨ 5:30 PM Golden',
-      'pd.slot.evening': '🕯️ 6:30 PM Evening',
+      'pd.slot.evening': '✨ 6:30 PM Evening',
       'pd.slot.night': '🌙 8:00 PM Night',
       'pd.quickdate': 'Quick date:',
       'pd.date.tomorrow': 'Tomorrow',
@@ -101,7 +112,7 @@
       'showing.saved': 'Showing {n} saved package(s)',
     },
     bn: {
-      'nav.decoration': 'ডেকোরেশন প্যাকেজ',
+      'nav.decoration': 'প্যাকেজসমূহ',
       'nav.drone': 'ড্রোন ও ভিডিও',
       'nav.gallery': 'গ্যালারি',
       'nav.contact': 'যোগাযোগ',
@@ -109,19 +120,28 @@
       'nav.pay': 'পেমেন্ট নিয়ম',
       'header.contact': 'যোগাযোগ',
       'header.bookings': 'আমার বুকিং',
-      'hero.badge': 'অনলাইন বুকিং চালু · কক্সবাজার বিচ',
+      'hero.badge': 'কক্সবাজারের প্রিমিয়াম বিচ ডেকোরেশন স্টুডিও',
       'hero.pill.proposal': '💍 প্রপোজাল',
       'hero.pill.birthday': '🎂 জন্মদিন',
-      'hero.pill.dinner': '🕯️ ডিনার',
+      'hero.pill.romance': '🌹 রোমান্স',
+      'hero.pill.luxury': '👑 লাক্সারি',
       'hero.pill.drone': '🚁 ড্রোন ও ভিডিও',
       'hero.cta2': 'ড্রোন ও ভিডিও',
-      'hero.pt1': 'সেটআপ, ফটো ও ড্রোন',
+      'hero.pt1': 'তাজা ফুল ও ফেয়ারি লাইট',
       'hero.pt2': 'হোটেল পিকআপ ও ড্রপ',
       'hero.pt3': 'বৃষ্টিতে ফ্রি তারিখ বদল',
       'hero.float.title': '২০০+ বিচ সেটআপ',
       'hero.float.sub': '২ ঘণ্টা আগেই রেডি · বৃষ্টিতে ফ্রি রিশিডিউল',
+      'occ.t1': 'প্রপোজাল সেটআপ',
+      'occ.s1': 'ফ্লাওয়ার আর্চ, নিয়ন সাইন ও গোলাপ পাপড়ি',
+      'occ.t2': 'বিচ জন্মদিন',
+      'occ.s2': 'সানসেট আর্চ, ডেকোরেশন ও কেক সেটআপ',
+      'occ.t3': 'অ্যানিভার্সারি ও রোমান্স',
+      'occ.s3': 'ফ্লাওয়ার ওয়াকওয়ে ও গোল্ডেন লাইটিং',
+      'occ.t4': 'ড্রোন ও সিনেমা',
+      'occ.s4': '৪কে ড্রোন ফিল্ম ও ফটোগ্রাফি টিম',
       'sec.top': 'সবচেয়ে জনপ্রিয় সেটআপ',
-      'sec.top.sub': 'সূর্যাস্তের রোমান্টিক মুহূর্তের সেরা পছন্দগুলো',
+      'sec.top.sub': 'সূর্যাস্তের স্মরণীয় মুহূর্তের সেরা পছন্দগুলো',
       'sec.all': 'সব ডেকোরেশন প্যাকেজ',
       'sec.all.sub': 'এক ট্যাপে খুঁজুন, অকেশন বাছুন বা দাম অনুযায়ী সাজান',
       'finder.search.ph': 'প্যাকেজ বা কোড খুঁজুন (যেমন: Proposal, Birthday, CDM 146)...',
@@ -132,8 +152,9 @@
       'chip.all': '✨ সবগুলো',
       'chip.proposal': '💍 প্রপোজাল',
       'chip.birthday': '🎂 জন্মদিন',
-      'chip.dinner': '🕯️ ডিনার',
+      'chip.romance': '🌹 রোমান্স',
       'chip.luxury': '👑 লাক্সারি',
+      'chip.sunset': '🌅 সানসেট',
       'chip.offers': '🏷️ অফার %',
       'chip.saved': '♥ পছন্দের',
       'finder.empty.title': 'কোনো প্যাকেজ পাওয়া যায়নি',
@@ -141,12 +162,12 @@
       'finder.reset': 'সব প্যাকেজ দেখুন',
       'how.eyebrow': 'সহজ ৩ ধাপে বুকিং',
       'how.title': 'কয়েক মিনিটেই ঠিক করুন আপনার স্বপ্নের সেটআপ',
-      'how.s1.t': 'প্যাকেজ ও তারিখ বাছুন',
-      'how.s1.d': 'পছন্দের ডেকোরেশন বেছে নিন, সূর্যাস্ত বা রাতের সময় ঠিক করুন এবং চাইলে ড্রোন বা ফটোগ্রাফি যোগ করুন।',
+      'how.s1.t': 'পছন্দের ডেকোরেশন প্যাকেজ বাছুন',
+      'how.s1.d': 'আপনার পছন্দের সেটআপ বেছে নিন, সূর্যাস্ত বা সন্ধ্যার সময় ঠিক করুন এবং চাইলে ড্রোন বা ফটোগ্রাফি যোগ করুন।',
       'how.s2.t': '২০% অ্যাডভান্সে তারিখ কনফার্ম',
       'how.s2.d': 'আমাদের অফিসিয়াল বিকাশ, নগদ বা QR-এ অ্যাডভান্স করেই বুকিং ট্র্যাক করুন — কোনো পাসওয়ার্ড লাগবে না।',
       'how.s3.t': 'এসেই সেলিব্রেট করুন',
-      'how.s3.d': 'আমাদের টিম ২ ঘণ্টা আগেই বিচে সেটআপ রেডি রাখবে। এসে দেখে বাকি টাকা পরিশোধ করুন।',
+      'how.s3.d': 'আমাদের টিম ২ ঘণ্টা আগেই কক্সবাজার বিচে সেটআপ রেডি রাখবে। এসে দেখে বাকি টাকা পরিশোধ করুন।',
       'how.cta': 'পেমেন্ট গাইড ও অফিসিয়াল অ্যাকাউন্ট দেখুন →',
       'faq.eyebrow': 'সাধারণ প্রশ্নোত্তর',
       'faq.title': 'বুকিংয়ের আগে যা জানা জরুরি',
@@ -165,7 +186,7 @@
       'pd.quicktime': 'দ্রুত সময় বাছুন:',
       'pd.slot.sunset': '🌅 ৫:০০ PM সূর্যাস্ত',
       'pd.slot.golden': '✨ ৫:৩০ PM গোল্ডেন',
-      'pd.slot.evening': '🕯️ ৬:৩০ PM সন্ধ্যা',
+      'pd.slot.evening': '✨ ৬:৩০ PM সন্ধ্যা',
       'pd.slot.night': '🌙 ৮:০০ PM রাত',
       'pd.quickdate': 'দ্রুত তারিখ:',
       'pd.date.tomorrow': 'আগামীকাল',
@@ -250,14 +271,12 @@
     if (document.body.dataset.cdmWishWired) return;
     document.body.dataset.cdmWishWired = '1';
 
-    // Capture phase ensures we control wishlist state cleanly alongside script.js
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.wish-btn');
       if (!btn) return;
       const card = btn.closest('.product-card');
       const slug = btn.dataset.slug || (card && card.dataset.slug) || '';
       if (!slug) return;
-      // Let script.js run or prevent double toggle cleanly:
       e.stopImmediatePropagation();
       const wish = getWishlist();
       if (wish.has(slug)) {
@@ -293,7 +312,7 @@
     const heroCta = document.getElementById('hero-cta');
     if (heroCta) {
       if (!heroCta.dataset.origText) heroCta.dataset.origText = heroCta.textContent.trim();
-      if (currentLang === 'bn' && /see the packages/i.test(heroCta.dataset.origText)) {
+      if (currentLang === 'bn' && /see the packages|explore/i.test(heroCta.dataset.origText)) {
         heroCta.textContent = 'প্যাকেজগুলো দেখুন';
       } else if (currentLang === 'en' && heroCta.dataset.origText) {
         heroCta.textContent = heroCta.dataset.origText;
@@ -340,11 +359,13 @@
   }
 
   // ------------------------------------------------------------------ Package Finder (shop.html)
+  // Zero-dinner categories matching Cox's Dream Moment's real decoration packages
   const OCCASION_RX = {
-    proposal: /propos|love|romanc|velvet|rose|forever|sweet|twilight|heart|couple|sunset/i,
+    proposal: /propos|rose|carpet|twilight|dream|sweet|heart/i,
     birthday: /birth|baby|cake|celebrat/i,
-    dinner: /dinner|date|couple|candle|table|ocean|breeze/i,
+    romance: /romanc|love|velvet|forever|couple|boho|surprise|moment|anniversary|ocean|glow/i,
     luxury: /luxur|royal|eleganc|premium|grand|golden/i,
+    sunset: /sunset|horizon|golden|twilight|breeze|aqua|ocean|beach/i,
   };
 
   function initPackageFinder() {
@@ -383,7 +404,6 @@
 
       if (clearBtn) clearBtn.hidden = !q;
 
-      // Sort DOM nodes cleanly
       const sorted = cards.slice().sort((a, b) => {
         const pa = Number(a.dataset.price || 0);
         const pb = Number(b.dataset.price || 0);
@@ -433,9 +453,7 @@
     if (!finder.dataset.wired) {
       finder.dataset.wired = '1';
 
-      if (searchInput) {
-        searchInput.addEventListener('input', applyFinder);
-      }
+      if (searchInput) searchInput.addEventListener('input', applyFinder);
       if (clearBtn && searchInput) {
         clearBtn.addEventListener('click', () => {
           searchInput.value = '';
@@ -443,9 +461,7 @@
           applyFinder();
         });
       }
-      if (sortSel) {
-        sortSel.addEventListener('change', applyFinder);
-      }
+      if (sortSel) sortSel.addEventListener('change', applyFinder);
       chips.forEach((chip) => {
         chip.addEventListener('click', () => {
           activeChip = chip.dataset.filter || 'all';
@@ -463,7 +479,6 @@
         });
       }
 
-      // Hero 1-tap occasion pills jump directly to filtered grid
       document.querySelectorAll('[data-jump-filter]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
@@ -511,7 +526,6 @@
 
     document.body.classList.add('is-product-page');
 
-    // Minimum date = today
     if (bbDate) {
       const today = new Date();
       const fmt = (d) => {
@@ -539,7 +553,6 @@
       });
     }
 
-    // Quick time slot chips synced to #bb-slot
     if (bbSlot) {
       const slotChips = Array.from(document.querySelectorAll('[data-quick-slot]'));
       const syncSlot = () => {
@@ -561,7 +574,6 @@
       syncSlot();
     }
 
-    // Share button
     const shareBtn = document.getElementById('pd-share-btn');
     if (shareBtn && !shareBtn.dataset.wired) {
       shareBtn.dataset.wired = '1';
@@ -583,7 +595,6 @@
       });
     }
 
-    // Sticky Mobile Booking Bar synced to .bb-total-value
     const stickyBar = document.getElementById('pd-sticky-bar');
     if (stickyBar) {
       const priceOut = document.getElementById('pd-sticky-price');
@@ -691,9 +702,7 @@
     closeBtn.addEventListener('click', close);
     prevBtn.addEventListener('click', () => step(-1));
     nextBtn.addEventListener('click', () => step(1));
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) close();
-    });
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
     document.addEventListener('keydown', (e) => {
       if (lb.hidden) return;
       if (e.key === 'Escape') close();
@@ -701,7 +710,6 @@
       if (e.key === 'ArrowRight') step(1);
     });
 
-    // Touch swipe inside lightbox
     let startX = 0;
     lb.addEventListener('touchstart', (e) => {
       if (e.touches && e.touches[0]) startX = e.touches[0].clientX;
@@ -712,7 +720,6 @@
       if (Math.abs(dx) > 45) step(dx > 0 ? -1 : 1);
     }, { passive: true });
 
-    // Delegate clicks on Gallery items and Product main photo
     document.addEventListener('click', (e) => {
       const galItem = e.target.closest('.gallery-grid .gal-item');
       if (galItem) {
